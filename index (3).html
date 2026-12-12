@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Khmer Simple TTS (Gemini TTS)</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Khmer OS Battambang', sans-serif;
+      color: #ffffff;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #05040a;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      background: radial-gradient(circle at top, #170d2e 0%, #05040a 80%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #0a0814;
+      border: 1.5px solid #6b21a8;
+      border-radius: 20px;
+      box-shadow: 0 0 28px rgba(147, 51, 234, 0.25), inset 0 0 18px rgba(168, 85, 247, 0.08);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      background: #0d0b1a;
+      border: 1.5px solid #6b21a8;
+      border-radius: 16px;
+      padding: 14px 10px;
+      box-shadow: inset 0 0 16px rgba(147, 51, 234, 0.14);
+    }
+    .box-logo-wrap {
+      width: 84px;
+      height: 84px;
+      border-radius: 18px;
+      padding: 2px;
+      background: linear-gradient(135deg, #38bdf8, #9333ea, #e879f9);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .box-logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      display: block;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      text-align: center;
+    }
+    .title-wrap h6 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+      text-align: center;
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-sec {
+      background: #140f26;
+      color: #ffffff;
+      border: 1.5px solid #6b21a8;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 8px rgba(147, 51, 234, 0.15);
+    }
+    .btn-sec:active, .btn-keys-inline:active, .btn-test:active, .btn-save:active {
+      transform: scale(0.97);
+    }
+    .btn-keys-inline {
+      background: #140f26;
+      color: #ffffff;
+      border: 1.5px solid #7e22ce;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(147, 51, 234, 0.3);
+    }
+    .btn-test {
+      background: #140f26;
+      color: #ffffff;
+      border: 1.5px solid #7e22ce;
+      border-radius: 12px;
+      padding: 0 14px;
+      height: 40px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(147, 51, 234, 0.25);
+    }
+    .btn-test:disabled { opacity: 0.5; }
+
+    .bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .bar.hidden, .settings-panel.hidden { display: none; }
+
+    .custom-dur-wrap {
+      display: none;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .custom-dur-wrap.show { display: flex; }
+    .custom-dur-wrap input { height: 42px; font-size: 0.86rem; }
+
+    .settings-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0d0b1a;
+      border: 1.5px solid #6b21a8;
+      border-radius: 14px;
+      padding: 11px;
+      box-shadow: inset 0 0 14px rgba(147, 51, 234, 0.14);
+    }
+    .settings-note {
+      font-size: 0.76rem;
+      color: #ffffff;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .keys-textarea {
+      min-height: 82px;
+      resize: vertical;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .settings-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .key-status {
+      font-size: 0.76rem;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      max-width: 100%;
+      background: #0d0b1a;
+      border: 1.5px solid #6b21a8;
+      color: #ffffff;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      outline: none;
+      box-shadow: inset 0 0 10px rgba(147, 51, 234, 0.1);
+    }
+    select option {
+      background: #0d0b1a;
+      color: #ffffff;
+    }
+    input::placeholder, textarea::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+      opacity: 1;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #c084fc;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.35), inset 0 0 10px rgba(147, 51, 234, 0.15);
+    }
+    textarea.main-text {
+      min-height: 135px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 6px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .info-card {
+      background: #0d0b1a;
+      border: 1.5px solid #6b21a8;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 0 14px rgba(147, 51, 234, 0.2), inset 0 0 12px rgba(147, 51, 234, 0.12);
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      color: #ffffff;
+      border: 1.5px solid #c084fc;
+      border-radius: 12px;
+      padding: 0 14px;
+      height: 36px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 13px;
+      border: 1.5px solid #d8b4fe;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #581c87 0%, #9333ea 50%, #c026d3 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.45);
+    }
+    .btn-main:active { transform: scale(0.98); }
+    .btn-main:disabled { opacity: 0.5; }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #ffffff;
+      padding: 0 4px;
+    }
+
+    .msg {
+      display: none;
+      font-size: 0.8rem;
+      padding: 9px 11px;
+      border-radius: 12px;
+      line-height: 1.45;
+      word-break: break-word;
+      color: #ffffff;
+      text-align: center;
+    }
+    .msg.info {
+      display: block;
+      background: #0d0b1a;
+      border: 1.5px solid #9333ea;
+      box-shadow: 0 0 12px rgba(147, 51, 234, 0.25);
+    }
+    .msg.err {
+      display: block;
+      background: #1f0a14;
+      border: 1.5px solid #e11d48;
+      box-shadow: 0 0 12px rgba(225, 29, 72, 0.25);
+    }
+
+    .quota-log {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 165px;
+      overflow-y: auto;
+      background: #0d0b1a;
+      border: 1.5px solid #6b21a8;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: #ffffff;
+      text-align: left;
+    }
+    .quota-log.show { display: flex; }
+
+    .result {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      background: #0d0b1a;
+      border: 1.5px solid #6b21a8;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 0 16px rgba(147, 51, 234, 0.22), inset 0 0 12px rgba(147, 51, 234, 0.12);
+    }
+    .result.show { display: flex; }
+    audio {
+      width: 100%;
+      height: 40px;
+      border-radius: 999px;
+    }
+    .dl {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      text-align: center;
+      background: #140f26;
+      color: #ffffff;
+      border: 1.5px solid #9333ea;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(147, 51, 234, 0.3);
+    }
+    .dl:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+
+<div class="app" id="mainApp">
+  <div class="header">
+    <div class="box-logo-wrap" title="Khmer Simple TTS">
+      <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="neonCyanPink" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#9333ea"/>
+            <stop offset="100%" stop-color="#e879f9"/>
+          </linearGradient>
+          <linearGradient id="barLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+          <linearGradient id="barRight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#c084fc"/>
+            <stop offset="100%" stop-color="#e879f9"/>
+          </linearGradient>
+          <linearGradient id="textGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#e2e8f0"/>
+          </linearGradient>
+          <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <rect width="240" height="240" rx="28" fill="#090712"/>
+
+        <path d="M 48 56 C 85 16, 175 18, 200 62" fill="none" stroke="url(#neonCyanPink)" stroke-width="5.5" stroke-linecap="round" filter="url(#glow)"/>
+        <path d="M 192 58 C 228 66, 224 96, 130 108" fill="none" stroke="url(#neonCyanPink)" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+        <path d="M 45 78 C 36 92, 48 102, 74 102" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+
+        <rect x="46" y="54" width="6.5" height="24" rx="3.25" fill="url(#barLeft)" filter="url(#glow)"/>
+        <rect x="57" y="42" width="6.5" height="48" rx="3.25" fill="url(#barLeft)" filter="url(#glow)"/>
+        <rect x="68" y="48" width="6.5" height="36" rx="3.25" fill="url(#barLeft)" filter="url(#glow)"/>
+        <rect x="79" y="57" width="6.5" height="18" rx="3.25" fill="url(#barLeft)" filter="url(#glow)"/>
+
+        <rect x="154.5" y="57" width="6.5" height="18" rx="3.25" fill="url(#barRight)" filter="url(#glow)"/>
+        <rect x="165.5" y="47" width="6.5" height="38" rx="3.25" fill="url(#barRight)" filter="url(#glow)"/>
+        <rect x="176.5" y="41" width="6.5" height="50" rx="3.25" fill="url(#barRight)" filter="url(#glow)"/>
+        <rect x="187.5" y="53" width="6.5" height="26" rx="3.25" fill="url(#barRight)" filter="url(#glow)"/>
+
+        <rect x="103" y="34" width="34" height="52" rx="17" fill="#0d0b1a" stroke="url(#neonCyanPink)" stroke-width="4.5" filter="url(#glow)"/>
+        <circle cx="120" cy="64" r="19" fill="#0d0b1a" stroke="url(#neonCyanPink)" stroke-width="3.5" filter="url(#glow)"/>
+        <path d="M 120 51 Q 120 64 133 64 Q 120 64 120 77 Q 120 64 107 64 Q 120 64 120 51 Z" fill="url(#neonCyanPink)"/>
+        <path d="M 94 64 A 26 26 0 0 0 146 64" fill="none" stroke="url(#neonCyanPink)" stroke-width="4.5" stroke-linecap="round" filter="url(#glow)"/>
+        <line x1="120" y1="90" x2="120" y2="103" stroke="url(#neonCyanPink)" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="106" y1="103" x2="134" y2="103" stroke="url(#neonCyanPink)" stroke-width="4.5" stroke-linecap="round"/>
+
+        <polygon points="18,90 34,98 31,103" fill="#facc15"/>
+        <polygon points="14,104 30,107 28,112" fill="#facc15"/>
+        <polygon points="222,90 206,98 209,103" fill="#facc15"/>
+        <polygon points="226,104 210,107 212,112" fill="#facc15"/>
+
+        <text x="120" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="52" stroke="url(#neonCyanPink)" stroke-width="9" stroke-linejoin="round" filter="url(#glow)">Khmer</text>
+        <text x="120" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="52" stroke="#090712" stroke-width="4" stroke-linejoin="round">Khmer</text>
+        <text x="120" y="156" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="52" fill="url(#textGrad)">Khmer</text>
+
+        <rect x="16" y="172" width="208" height="44" rx="22" fill="#0d0b1a" stroke="url(#neonCyanPink)" stroke-width="3.5" filter="url(#glow)"/>
+        <text x="76" y="202" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#ffffff">Simple</text>
+        <text x="152" y="202" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="27" fill="#ffffff">TTS</text>
+        <polygon points="190,184 190,204 208,194" fill="#ffffff"/>
+        <path d="M 64 216 Q 120 209 182 214" fill="none" stroke="#c084fc" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="title-wrap">
+      <h6 id="appTitleText">សូមស្វាគមន៍មកកាន់ Khmer Simple TTS</h6>
+    </div>
+    <div class="sub-row">
+      <button type="button" class="btn-keys-inline" id="toggleKeysBtn">🔑 API Keys</button>
+    </div>
+  </div>
+
+  <!-- ប្រអប់ Gemini API Keys -->
+  <div class="settings-panel" id="settingsBar">
+    <div class="settings-note">
+      ដាក់ Gemini API Key ជាច្រើន (មួយបន្ទាត់មួយ Key ឬខណ្ឌដោយក្បៀស)។ ប្រព័ន្ធនឹងប្តូរទៅ Key បន្ទាប់ដោយស្វ័យប្រវត្តិ ពេល Key បច្ចុប្បន្នអស់ Quota។
+    </div>
+    <textarea id="apiKeysInput" class="keys-textarea" placeholder=" ( Key ទី 1 )&#10; ( Key ទី 2 )&#10; ( Key ទី 3 )"></textarea>
+    <div class="settings-actions">
+      <span class="key-status" id="activeKeyInfo">មិនទាន់មាន Key</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-sec" id="addRowBtn">+ បន្ថែមបន្ទាត់</button>
+        <button type="button" class="btn-save" id="saveKeysBtn">រក្សាទុក Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- តេស្ត Quota -->
+  <div class="bar">
+    <select id="burstCountSelect">
+      <option value="5" selected>⚡ តេស្ត 5 requests</option>
+      <option value="10">⚡ តេស្ត 10 requests</option>
+      <option value="20">⚡ តេស្ត 20 requests</option>
+      <option value="50">⚡ តេស្ត 50 requests</option>
+    </select>
+    <button type="button" class="btn-test" id="burstBtn">⚡ តេស្ត Quota</button>
+  </div>
+
+  <!-- ជ្រើសរើសម៉ូដែល Gemini TTS -->
+  <div class="bar">
+    <select id="modelSelect">
+      <option value="gemini-2.5-flash-preview-tts" selected>gemini-2.5-flash-preview-tts (ស្ថេរ · លឿន)</option>
+      <option value="gemini-3.1-flash-tts-preview">gemini-3.1-flash-tts-preview</option>
+      <option value="auto">✨ អូតូ (សាកតាមលំដាប់)</option>
+    </select>
+    <button type="button" class="btn-sec" id="refreshModelBtn" title="ស្វែងរកម៉ូដែល Gemini">🔄</button>
+  </div>
+
+  <!-- ជ្រើសរើសភាសា និងសំឡេង -->
+  <div class="grid-2">
+    <select id="lang">
+      <option value="Auto">🌐 ស្វ័យប្រវត្តិ</option>
+      <option value="Khmer" selected>🇰🇭 ខ្មែរ</option>
+      <option value="English">🇺🇸 អង់គ្លេស</option>
+      <option value="Thai">🇹🇭 ថៃ</option>
+      <option value="Vietnamese">🇻🇳 វៀតណាម</option>
+      <option value="Chinese">🇨🇳 ចិន</option>
+    </select>
+
+    <select id="voice">
+      <option value="ស្រីវណ្ណៈ" selected>👩 ស្រី វណ្ណៈ ពិរោះ</option>
+      <option value="ស្រីមាលា">👩 ស្រី មាលា ពិរោះ</option>
+      <option value="ស្រីចន្ទ្រា">👩 ក្មេង ស្រី ចន្ទ្រា ពិរោះ</option>
+      <option value="ស្រីពិសី">👩 ស្រី ពិសី ពិរោះ</option>
+      <option value="ប្រុសដារ៉ា">👨 ប្រុស ដារ៉ា ពិរោះ</option>
+      <option value="ប្រុសហុង">👨 ប្រុស ហុង ពិរោះ</option>
+      <option value="ប្រុសតុង">👨 ប្រុស តុង ពិរោះ</option>
+      <option value="ប្រុសនុត">👨 ប្រុស នុត ពិរោះ</option>
+    </select>
+  </div>
+
+  <div class="info-card" id="activeVoiceHint">កំពុងត្រៀម...</div>
+
+  <!-- រើសរយៈពេល -->
+  <div class="bar">
+    <select id="durationSelect">
+      <option value="auto" selected>⏱️ រើសអត្ថបទបង្កើតបាន៖ តាមអត្ថបទមានស្រាប់ (លឿន)</option>
+      <option value="custom">✍️ សរសេរនាទីដែលចង់បាន (១០វិនាទី - ៥០នាទី)</option>
+    </select>
+  </div>
+
+  <div class="custom-dur-wrap" id="customDurWrap">
+    <input type="number" id="customMinutesInput" min="0.17" max="50" step="any" placeholder="សរសេរចំនួននាទី (ឧ. 0.5, 1, 5, 15, 50)..." />
+  </div>
+
+  <!-- ប្រអប់អត្ថបទ -->
+  <textarea id="textInput" class="main-text" placeholder="សរសេរ ឬបិទភ្ជាប់អត្ថបទនៅទីនេះ..."></textarea>
+  <div class="meta-row">
+    <span id="charCount">0 តួអក្សរ</span>
+    <span id="estTime">ប៉ាន់ស្មាន៖ 0 វិនាទី</span>
+  </div>
+
+  <button type="button" class="btn-main" id="generateBtn">🔊 បង្កើតសំឡេង</button>
+
+  <div class="msg" id="msgBox"></div>
+  <div class="quota-log" id="quotaLog"></div>
+
+  <div class="result" id="resultBox">
+    <div id="resultMeta" style="font-size:0.8rem;text-align:center;color:#ffffff;"></div>
+    <audio id="audioPlayer" controls></audio>
+    <a id="downloadLink" class="dl" download="khmer_tts.wav">⬇️ ទាញយកសំឡេង (.WAV)</a>
+  </div>
+</div>
+
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+
+  const memStore = {};
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
+  }
+  function safeSet(key, val) {
+    memStore[key] = val;
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  const MIN_TARGET_SECONDS = 10;
+  const MAX_TARGET_SECONDS = 50 * 60;
+  const CHUNK_CHAR_LIMIT = 450;
+  const PARALLEL_BATCH_SIZE = 3;
+  const CHUNK_PAUSE_MS = 220;
+
+  const STRICT_TTS_SYSTEM_INSTRUCTION =
+    'Clean studio voiceover only. Read ONLY the exact text inside <speak>...</speak> verbatim, word for word, and terminate audio immediately after the final character. ZERO extra words, ZERO laughter, ZERO sighs, ZERO breathing sounds, ZERO mouth clicks, ZERO humming, ZERO background room noise or static.';
+
+  const VOICE_PROFILES = {
+    ស្រីវណ្ណៈ:   { label: '👩 ស្រី វណ្ណៈ ពិរោះ',       geminiVoice: 'kore' },
+    ស្រីមាលា:  { label: '👩 ស្រី មាលា ពិរោះ',        geminiVoice: 'aoede' },
+    ស្រីចន្ទ្រា: { label: '👩 ក្មេង ស្រី ចន្ទ្រា ពិរោះ', geminiVoice: 'leda' },
+    ស្រីពិសី:  { label: '👩 ស្រី ពិសី ពិរោះ',        geminiVoice: 'callirrhoe' },
+    ប្រុសដារ៉ា:  { label: '👨 ប្រុស ដារ៉ា ពិរោះ',       geminiVoice: 'charon' },
+    ប្រុសហុង:  { label: '👨 ប្រុស ហុង ពិរោះ',        geminiVoice: 'puck' },
+    ប្រុសតុង:  { label: '👨 ប្រុស តុង ពិរោះ',        geminiVoice: 'fenrir' },
+    ប្រុសនុត:  { label: '👨 ប្រុស នុត ពិរោះ',        geminiVoice: 'orus' }
+  };
+
+  const LANG_META = {
+    Auto:       { nameKm: 'ស្វ័យប្រវត្តិ', nativeName: 'the original language of the text', scriptRegex: null },
+    Khmer:      { nameKm: 'ភាសាខ្មែរ', nativeName: 'Khmer', scriptRegex: /[ក-៿]/ },
+    English:    { nameKm: 'ភាសាអង់គ្លេស', nativeName: 'English', scriptRegex: /[A-Za-z]/ },
+    Thai:       { nameKm: 'ភាសាថៃ', nativeName: 'Thai', scriptRegex: /[฀-๿]/ },
+    Vietnamese: { nameKm: 'ភាសាវៀតណាម', nativeName: 'Vietnamese', scriptRegex: /[ăâđêôơưĂÂĐÊÔƠƯàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/ },
+    Chinese:    { nameKm: 'ភាសាចិន', nativeName: 'Mandarin Chinese', scriptRegex: /[一-鿿]/ }
+  };
+
+  const PREFERRED_GEMINI_TTS = [
+    'gemini-2.5-flash-preview-tts',
+    'gemini-3.1-flash-tts-preview'
+  ];
+
+  const el = {
+    settingsBar: document.getElementById('settingsBar'),
+    apiKeysInput: document.getElementById('apiKeysInput'),
+    activeKeyInfo: document.getElementById('activeKeyInfo'),
+    modelSelect: document.getElementById('modelSelect'),
+    lang: document.getElementById('lang'),
+    voice: document.getElementById('voice'),
+    activeVoiceHint: document.getElementById('activeVoiceHint'),
+    durationSelect: document.getElementById('durationSelect'),
+    customDurWrap: document.getElementById('customDurWrap'),
+    customMinutesInput: document.getElementById('customMinutesInput'),
+    textInput: document.getElementById('textInput'),
+    charCount: document.getElementById('charCount'),
+    estTime: document.getElementById('estTime'),
+    generateBtn: document.getElementById('generateBtn'),
+    burstCountSelect: document.getElementById('burstCountSelect'),
+    burstBtn: document.getElementById('burstBtn'),
+    msgBox: document.getElementById('msgBox'),
+    quotaLog: document.getElementById('quotaLog'),
+    resultBox: document.getElementById('resultBox'),
+    resultMeta: document.getElementById('resultMeta'),
+    audioPlayer: document.getElementById('audioPlayer'),
+    downloadLink: document.getElementById('downloadLink')
+  };
+
+  let apiKeys = [];
+  let currentKeyIndex = 0;
+  let detectedTtsModels = [];
+  let textModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+  let currentAudioUrl = null;
+
+  function populateDurationOptions() {
+    el.durationSelect.innerHTML = `
+      <option value="auto" selected>⏱️ រើសអត្ថបទបង្កើតបាន៖ តាមអត្ថបទមានស្រាប់ (លឿន)</option>
+      <option value="custom">✍️ សរសេរនាទីដែលចង់បាន (១០វិនាទី - ៥០នាទី)</option>
+      <option value="sec:10">⏱️ រើសអត្ថបទបង្កើតបាន៖ ១០ វិនាទី</option>
+      <option value="sec:15">⏱️ រើសអត្ថបទបង្កើតបាន៖ ១៥ វិនាទី</option>
+      <option value="sec:30">⏱️ រើសអត្ថបទបង្កើតបាន៖ ៣០ វិនាទី</option>
+      <option value="sec:45">⏱️ រើសអត្ថបទបង្កើតបាន៖ ៤៥ វិនាទី</option>
+    `;
+    for (let min = 1; min <= 50; min++) {
+      const opt = document.createElement('option');
+      opt.value = `min:${min}`;
+      opt.textContent = `⏱️ រើសអត្ថបទបង្កើតបាន៖ ${min} នាទី`;
+      el.durationSelect.appendChild(opt);
+    }
+  }
+
+  function handleDurationSelectChange() {
+    const isCustom = el.durationSelect.value === 'custom';
+    el.customDurWrap.classList.toggle('show', isCustom);
+    if (isCustom) el.customMinutesInput.focus();
+  }
+
+  function getTargetDurationSeconds() {
+    const val = el.durationSelect.value;
+    if (val === 'auto') return null;
+
+    if (val === 'custom') {
+      const mins = parseFloat(el.customMinutesInput.value);
+      if (!Number.isFinite(mins) || mins <= 0) {
+        throw new Error('សូមសរសេរចំនួននាទីដែលចង់បាន (ពី ១០ វិនាទី ដល់ ៥០ នាទី)!');
+      }
+      const sec = Math.round(mins * 60);
+      if (sec < MIN_TARGET_SECONDS || sec > MAX_TARGET_SECONDS) {
+        throw new Error('រយៈពេលត្រូវតែចន្លោះពី ១០ វិនាទី (ប្រហែល 0.17 នាទី) ដល់ ៥០ នាទី!');
+      }
+      return sec;
+    }
+
+    if (val.startsWith('sec:')) return parseInt(val.slice(4), 10);
+    if (val.startsWith('min:')) return parseInt(val.slice(4), 10) * 60;
+    return null;
+  }
+
+  function formatDurationKhmer(totalSec) {
+    if (totalSec < 60) return `${totalSec} វិនាទី`;
+    const min = Math.floor(totalSec / 60);
+    const rem = totalSec % 60;
+    return rem > 0 ? `${min} នាទី ${rem} វិនាទី` : `${min} នាទី`;
+  }
+
+  function parseKeysText(raw) {
+    const parts = (raw || '')
+      .split(/[
+,\s]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    return [...new Set(parts)];
+  }
+
+  function maskKey(k) {
+    if (!k) return '';
+    if (k.length <= 10) return k.slice(0, 4) + '***';
+    return `${k.slice(0, 6)}...${k.slice(-4)}`;
+  }
+
+  function updateKeyUI() {
+    if (apiKeys.length === 0) {
+      el.activeKeyInfo.textContent = 'មិនទាន់មាន Key';
+    } else {
+      const safeIdx = currentKeyIndex % apiKeys.length;
+      el.activeKeyInfo.textContent = `Key បច្ចុប្បន្ន៖ #${safeIdx + 1}/${apiKeys.length} (${maskKey(apiKeys[safeIdx])})`;
+    }
+  }
+
+  function syncKeysStorage(keys, idx = 0) {
+    apiKeys = keys;
+    currentKeyIndex = keys.length > 0 ? (idx % keys.length) : 0;
+    safeSet('ktts_api_keys', JSON.stringify(apiKeys));
+    safeSet('ktts_active_key_idx', String(currentKeyIndex));
+    safeSet('ktts_api_key', apiKeys[currentKeyIndex] || '');
+    updateKeyUI();
+  }
+
+  function isQuotaOrKeyError(status, message = '') {
+    const m = message.toLowerCase();
+    return (
+      status === 429 ||
+      m.includes('quota') ||
+      m.includes('resource_exhausted') ||
+      m.includes('rate limit') ||
+      m.includes('too many requests') ||
+      m.includes('billing') ||
+      m.includes('api key not valid') ||
+      m.includes('api_key_invalid')
+    );
+  }
+
+  async function fetchWithKeyRotation(buildUrl, initFactory, { startOffset = 0, allowNonQuotaFallback = false, silentRotate = false } = {}) {
+    if (apiKeys.length === 0) {
+      throw new Error('សូមបញ្ចូល Gemini API Key ជាមុនសិន!');
+    }
+
+    const total = apiKeys.length;
+    const errors = [];
+    const baseIdx = (currentKeyIndex + startOffset) % total;
+
+    for (let attempt = 0; attempt < total; attempt++) {
+      const idx = (baseIdx + attempt) % total;
+      const key = apiKeys[idx];
+
+      try {
+        const res = await fetch(buildUrl(key), initFactory(key));
+        const data = await res.json();
+
+        if (!res.ok) {
+          const errMsg = data.error?.message || `HTTP ${res.status}`;
+          const shouldRotate = isQuotaOrKeyError(res.status, errMsg) || allowNonQuotaFallback;
+
+          if (shouldRotate && attempt < total - 1) {
+            const nextIdx = (idx + 1) % total;
+            syncKeysStorage(apiKeys, nextIdx);
+            if (!silentRotate) {
+              showMsg(`⚠️ Key #${idx + 1} មានបញ្ហា — កំពុងប្តូរទៅ Key #${nextIdx + 1} ស្វ័យប្រវត្តិ...`, 'info');
+            }
+            continue;
+          }
+          throw new Error(`Key #${idx + 1}: ${errMsg}`);
+        }
+
+        if (startOffset === 0 && idx !== currentKeyIndex) {
+          syncKeysStorage(apiKeys, idx);
+        }
+        return { data, keyIndex: idx };
+      } catch (err) {
+        const msg = err.name === 'AbortError' ? 'អស់ពេលរង់ចាំ (Timeout)' : err.message;
+        errors.push(msg);
+
+        if (attempt < total - 1 && (isQuotaOrKeyError(0, msg) || allowNonQuotaFallback)) {
+          const nextIdx = (idx + 1) % total;
+          syncKeysStorage(apiKeys, nextIdx);
+          continue;
+        }
+        if (attempt === total - 1) break;
+      }
+    }
+
+    throw new Error(errors.join(' | '));
+  }
+
+  function initApp() {
+    populateDurationOptions();
+    handleDurationSelectChange();
+
+    document.getElementById('toggleKeysBtn').addEventListener('click', () => {
+      el.settingsBar.classList.toggle('hidden');
+    });
+    document.getElementById('addRowBtn').addEventListener('click', () => {
+      const val = el.apiKeysInput.value;
+      el.apiKeysInput.value = val ? `${val.trimEnd()}
+` : '';
+      el.apiKeysInput.focus();
+    });
+    document.getElementById('saveKeysBtn').addEventListener('click', saveSettings);
+    document.getElementById('burstBtn').addEventListener('click', runQuotaBurstTest);
+    document.getElementById('modelSelect').addEventListener('change', () => {
+      safeSet('ktts_gemini_model', el.modelSelect.value);
+    });
+    document.getElementById('refreshModelBtn').addEventListener('click', () => refreshGeminiModels(false));
+    document.getElementById('lang').addEventListener('change', updateStatusHint);
+    document.getElementById('voice').addEventListener('change', () => {
+      safeSet('ktts_voice', el.voice.value);
+      updateStatusHint();
+    });
+    document.getElementById('durationSelect').addEventListener('change', handleDurationSelectChange);
+    document.getElementById('textInput').addEventListener('input', updateCounters);
+    document.getElementById('generateBtn').addEventListener('click', runGenerate);
+
+    let savedKeys = [];
+    try {
+      const parsed = JSON.parse(safeGet('ktts_api_keys') || '[]');
+      if (Array.isArray(parsed)) savedKeys = parsed.filter(Boolean);
+    } catch {}
+
+    const legacySingle = (safeGet('ktts_api_key') || '').trim();
+    if (savedKeys.length === 0 && legacySingle) {
+      savedKeys = parseKeysText(legacySingle);
+    }
+
+    const savedIdx = parseInt(safeGet('ktts_active_key_idx') || '0', 10) || 0;
+    const savedVoice = safeGet('ktts_voice') || 'ស្រីវណ្ណៈ';
+    const savedModel = safeGet('ktts_gemini_model') || 'gemini-2.5-flash-preview-tts';
+
+    syncKeysStorage(savedKeys, savedIdx);
+    el.apiKeysInput.value = apiKeys.join('
+');
+
+    if (VOICE_PROFILES[savedVoice]) el.voice.value = savedVoice;
+    if ([...el.modelSelect.options].some(o => o.value === savedModel)) {
+      el.modelSelect.value = savedModel;
+    }
+
+    if (apiKeys.length > 0) {
+      el.settingsBar.classList.add('hidden');
+      refreshGeminiModels(true);
+    }
+
+    updateStatusHint();
+    updateCounters();
+  }
+
+  async function saveSettings() {
+    const keys = parseKeysText(el.apiKeysInput.value);
+    if (keys.length === 0) {
+      return showMsg('សូមបញ្ចូល Gemini API Key យ៉ាងហោចណាស់ ១ ជាមុនសិន!', 'err');
+    }
+    syncKeysStorage(keys, 0);
+    el.apiKeysInput.value = keys.join('
+');
+    el.settingsBar.classList.add('hidden');
+    await refreshGeminiModels(false);
+  }
+
+  function updateStatusHint() {
+    const langMeta = LANG_META[el.lang.value] || LANG_META.Khmer;
+    const profile = VOICE_PROFILES[el.voice.value] || VOICE_PROFILES['ស្រីវណ្ណៈ'];
+    el.activeVoiceHint.textContent = `🎙️ សំឡេងដែលបានរើស (${langMeta.nameKm})៖ ${profile.label}`;
+  }
+
+  function updateCounters() {
+    const len = el.textInput.value.trim().length;
+    el.charCount.textContent = `${len} តួអក្សរ`;
+    const sec = Math.round(len / 11.5);
+    const min = Math.floor(sec / 60);
+    const rem = sec % 60;
+    const text = min > 0 ? `${min} នាទី ${rem} វិនាទី` : `${rem} វិនាទី`;
+    el.estTime.textContent = `ប៉ាន់ស្មាន៖ ${text}`;
+  }
+
+  async function refreshGeminiModels(silent = false) {
+    if (apiKeys.length === 0) {
+      if (!silent) showMsg('សូមបញ្ចូល Gemini API Key ជាមុនសិន!', 'err');
+      return;
+    }
+
+    try {
+      const { data } = await fetchWithKeyRotation(
+        key => `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`,
+        () => ({ method: 'GET' }),
+        { silentRotate: silent }
+      );
+
+      const names = (data.models || []).map(m => m.name.replace('models/', ''));
+      const foundTts = names.filter(n => n.includes('tts') && !n.includes('2.5-pro'));
+      const foundText = names.filter(n => n.includes('gemini') && !n.includes('tts') && !n.includes('embedding'));
+
+      if (foundText.length > 0) {
+        textModels = [
+          ...foundText.filter(n => n.includes('flash-lite') || n.includes('2.5-flash')),
+          ...foundText.filter(n => !n.includes('flash-lite') && !n.includes('2.5-flash'))
+        ];
+      }
+      detectedTtsModels = foundTts.length > 0 ? foundTts : PREFERRED_GEMINI_TTS;
+
+      const ordered = [
+        ...PREFERRED_GEMINI_TTS.filter(m => detectedTtsModels.includes(m)),
+        ...detectedTtsModels.filter(m => !PREFERRED_GEMINI_TTS.includes(m))
+      ];
+
+      const currentVal = el.modelSelect.value;
+      el.modelSelect.innerHTML = '';
+      ordered.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m === 'gemini-2.5-flash-preview-tts' ? `${m} (ស្ថេរ · លឿន)` : m;
+        el.modelSelect.appendChild(opt);
+      });
+      el.modelSelect.innerHTML += `<option value="auto">✨ អូតូ (សាកតាមលំដាប់)</option>`;
+
+      if ([...el.modelSelect.options].some(o => o.value === currentVal)) {
+        el.modelSelect.value = currentVal;
+      } else {
+        el.modelSelect.value = ordered[0] || 'auto';
+      }
+      safeSet('ktts_gemini_model', el.modelSelect.value);
+
+      if (!silent) showMsg(`✅ ធ្វើបច្ចុប្បន្នភាពរួចរាល់ (${ordered.length} models · ${apiKeys.length} Keys)`, 'info');
+    } catch (err) {
+      if (!silent) showMsg(`❌ ${err.message}`, 'err');
+    }
+  }
+
+  function clearMsg() {
+    el.msgBox.textContent = '';
+    el.msgBox.className = 'msg';
+  }
+
+  function showMsg(text, type = 'info') {
+    el.msgBox.textContent = text;
+    el.msgBox.className = `msg ${type}`;
+  }
+
+  function appendQuotaLog(text) {
+    el.quotaLog.classList.add('show');
+    const row = document.createElement('div');
+    row.textContent = text;
+    el.quotaLog.appendChild(row);
+    el.quotaLog.scrollTop = el.quotaLog.scrollHeight;
+  }
+
+  async function runQuotaBurstTest() {
+    if (apiKeys.length === 0) {
+      el.settingsBar.classList.remove('hidden');
+      return showMsg('សូមបញ្ចូល Gemini API Key ជាមុនសិន!', 'err');
+    }
+
+    const totalReqs = parseInt(el.burstCountSelect.value, 10) || 5;
+    const sampleText = el.textInput.value.trim().slice(0, 100) || 'សួស្តី តេស្តសំឡេងខ្មែរ។';
+    const profile = VOICE_PROFILES[el.voice.value] || VOICE_PROFILES['ស្រីវណ្ណៈ'];
+    const models = getModelsToTry();
+    const targetModel = models[0] || 'gemini-2.5-flash-preview-tts';
+
+    el.quotaLog.innerHTML = '';
+    setBusy(true);
+    let okCount = 0;
+    let errCount = 0;
+
+    showMsg(`⚡ កំពុងផ្ញើ ${totalReqs} requests ទៅកាន់ ${targetModel}...`, 'info');
+
+    const tasks = Array.from({ length: totalReqs }, (_, i) => {
+      const idx = (currentKeyIndex + i) % apiKeys.length;
+      const key = apiKeys[idx];
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(key)}`;
+
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: STRICT_TTS_SYSTEM_INSTRUCTION }]
+          },
+          contents: [{ parts: [{ text: `<speak>${sampleText}</speak>` }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            temperature: 0.1,
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: profile.geminiVoice }
+              }
+            }
+          }
+        })
+      })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            okCount++;
+            appendQuotaLog(`#${i + 1} [Key #${idx + 1}]: ✅ OK (${res.status})`);
+          } else {
+            errCount++;
+            const reason = data.error?.message || `HTTP ${res.status}`;
+            appendQuotaLog(`#${i + 1} [Key #${idx + 1}]: ❌ ${res.status} — ${reason}`);
+          }
+        })
+        .catch(err => {
+          errCount++;
+          appendQuotaLog(`#${i + 1} [Key #${idx + 1}]: ❌ Error — ${err.message}`);
+        });
+    });
+
+    await Promise.all(tasks);
+    setBusy(false);
+    showMsg(`⚡ តេស្ត ${totalReqs} requests ចប់៖ ✅ ជោគជ័យ ${okCount} | ❌ បរាជ័យ/Quota ${errCount}`, errCount > 0 ? 'err' : 'info');
+  }
+
+  function normalizeText(raw) {
+    let cleaned = raw
+      .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
+      .replace(/[<>«»""''()\[\]{}*#_~`]/g, ' ')
+      .replace(/។\s*/g, '។
+')
+      .replace(/៕\s*/g, '៕
+')
+      .replace(/([?!？！。！？])\s*/g, '$1
+')
+      .replace(/[ 	]+/g, ' ')
+      .replace(/
+{3,}/g, '
+
+')
+      .trim();
+
+    if (cleaned && !/[។៕?!？！。！？.]$/.test(cleaned)) {
+      cleaned += /[ក-៿]/.test(cleaned) ? '។' : '.';
+    }
+    return cleaned;
+  }
+
+  function chunkText(text, maxLen = CHUNK_CHAR_LIMIT) {
+    const lines = text.split(/
++/).map(l => l.trim()).filter(Boolean);
+    const out = [];
+    let buf = '';
+
+    for (const line of lines) {
+      if ((buf ? buf + '
+' + line : line).length <= maxLen) {
+        buf = buf ? `${buf}
+${line}` : line;
+      } else {
+        if (buf) out.push(buf);
+        if (line.length <= maxLen) {
+          buf = line;
+        } else {
+          const parts = line.split(/(?<=\s+)/);
+          let sub = '';
+          for (const p of parts) {
+            if ((sub + p).length <= maxLen) {
+              sub += p;
+            } else {
+              if (sub.trim()) out.push(sub.trim());
+              if (p.length <= maxLen) {
+                sub = p;
+              } else {
+                for (let i = 0; i < p.length; i += maxLen) {
+                  out.push(p.slice(i, i + maxLen));
+                }
+                sub = '';
+              }
+            }
+          }
+          buf = sub.trim();
+        }
+      }
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+
+  function cleanPcmAudio(pcm, sampleRate = 24000) {
+    const totalSamples = Math.floor(pcm.length / 2);
+    if (totalSamples < sampleRate * 0.25) return pcm;
+
+    const srcView = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+    const rawFloat = new Float32Array(totalSamples);
+    for (let i = 0; i < totalSamples; i++) {
+      rawFloat[i] = srcView.getInt16(i * 2, true) / 32768;
+    }
+
+    const hpAlpha = 1 / (1 + (2 * Math.PI * 85) / sampleRate);
+    const hp = new Float32Array(totalSamples);
+    hp[0] = rawFloat[0];
+    for (let i = 1; i < totalSamples; i++) {
+      hp[i] = hpAlpha * (hp[i - 1] + rawFloat[i] - rawFloat[i - 1]);
+    }
+
+    const lpDt = 1 / sampleRate;
+    const lpRc = 1 / (2 * Math.PI * 7500);
+    const lpAlpha = lpDt / (lpRc + lpDt);
+    const filtered = new Float32Array(totalSamples);
+    filtered[0] = hp[0];
+    for (let i = 1; i < totalSamples; i++) {
+      filtered[i] = filtered[i - 1] + lpAlpha * (hp[i] - filtered[i - 1]);
+    }
+
+    const frameSize = Math.floor(sampleRate * 0.015);
+    const numFrames = Math.ceil(totalSamples / frameSize);
+    const frameActive = new Uint8Array(numFrames);
+    const rmsThreshold = 0.022;
+
+    for (let f = 0; f < numFrames; f++) {
+      const start = f * frameSize;
+      const end = Math.min(totalSamples, start + frameSize);
+      let sumSq = 0;
+      for (let i = start; i < end; i++) {
+        sumSq += filtered[i] * filtered[i];
+      }
+      const rms = Math.sqrt(sumSq / Math.max(1, end - start));
+      frameActive[f] = rms >= rmsThreshold ? 1 : 0;
+    }
+
+    const gatedActive = new Uint8Array(numFrames);
+    let hold = 0;
+    for (let f = 0; f < numFrames; f++) {
+      if (frameActive[f]) {
+        hold = 4;
+        gatedActive[f] = 1;
+      } else if (hold > 0) {
+        hold--;
+        gatedActive[f] = 1;
+      }
+    }
+    for (let f = numFrames - 2; f >= 0; f--) {
+      if (frameActive[f + 1]) gatedActive[f] = 1;
+    }
+
+    let firstFrame = -1;
+    let lastFrame = -1;
+    for (let f = 0; f < numFrames; f++) {
+      if (gatedActive[f]) {
+        if (firstFrame === -1) firstFrame = f;
+        lastFrame = f;
+      }
+    }
+
+    if (firstFrame === -1) return new Uint8Array(0);
+
+    const startSample = Math.max(0, firstFrame * frameSize);
+    const endSample = Math.min(totalSamples, (lastFrame + 1) * frameSize);
+    const outSamples = endSample - startSample;
+    if (outSamples <= 0) return new Uint8Array(0);
+
+    const outPcm = new Uint8Array(outSamples * 2);
+    const outView = new DataView(outPcm.buffer);
+    const fadeLen = Math.min(Math.floor(sampleRate * 0.012), Math.floor(outSamples / 4));
+
+    let env = 0;
+    for (let i = 0; i < outSamples; i++) {
+      const srcIdx = startSample + i;
+      const fIdx = Math.floor(srcIdx / frameSize);
+      const targetGain = gatedActive[fIdx] ? 1.0 : 0.0;
+      env += (targetGain - env) * 0.04;
+
+      let sample = filtered[srcIdx] * env;
+      if (i < fadeLen) {
+        sample *= i / fadeLen;
+      } else if (i >= outSamples - fadeLen) {
+        sample *= (outSamples - 1 - i) / fadeLen;
+      }
+
+      const clamped = Math.max(-1, Math.min(1, sample));
+      outView.setInt16(i * 2, Math.round(clamped * 32767), true);
+    }
+
+    return outPcm;
+  }
+
+  function createSilencePcm(ms, sampleRate = 24000) {
+    const samples = Math.floor((ms / 1000) * sampleRate);
+    return new Uint8Array(samples * 2);
+  }
+
+  async function callTextModel(prompt) {
+    for (const model of textModels) {
+      try {
+        const { data } = await fetchWithKeyRotation(
+          key => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+          () => ({
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.3 }
+            })
+          }),
+          { silentRotate: true }
+        );
+        const out = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (out) return out;
+      } catch {}
+    }
+    return '';
+  }
+
+  function needsTranslation(text, lang) {
+    if (lang === 'Auto') return false;
+    const meta = LANG_META[lang];
+    if (!meta || !meta.scriptRegex) return false;
+    if (lang === 'English') {
+      const hasKhmerOrAsian = /[ក-៿฀-๿一-鿿ăâđêôơưĂÂĐÊÔƠƯ]/.test(text);
+      return hasKhmerOrAsian || !meta.scriptRegex.test(text);
+    }
+    return !meta.scriptRegex.test(text);
+  }
+
+  async function translateToSelectedLang(rawText, lang) {
+    const meta = LANG_META[lang];
+    if (!meta || apiKeys.length === 0) return rawText;
+
+    const chunks = chunkText(rawText, 3000);
+    const outParts = [];
+
+    for (const chunk of chunks) {
+      const prompt = lang === 'Khmer'
+        ? `បកប្រែអត្ថបទខាងក្រោមទៅជាភាសាខ្មែរត្រឹមត្រូវ ងាយអាន សរសេរលេខជាអក្សរខ្មែរ។ ផ្ញើមកតែអត្ថបទខ្មែរសុទ្ធ ហាមដាក់ចំណងជើង ឬពន្យល់បន្ថែម៖
+
+${chunk}`
+        : `Translate the following text into natural spoken ${meta.nativeName}. Return ONLY the translated ${meta.nativeName} text with no titles, notes, or explanations:
+
+${chunk}`;
+
+      const translated = await callTextModel(prompt);
+      outParts.push(translated || chunk);
+    }
+    return outParts.join('
+
+').trim() || rawText;
+  }
+
+  async function adaptTextLength(rawText, targetSeconds, lang) {
+    if (apiKeys.length === 0) return rawText;
+    const targetChars = Math.max(115, Math.round(targetSeconds * 11.5));
+    const meta = LANG_META[lang] || LANG_META.Auto;
+    const durLabel = formatDurationKhmer(targetSeconds);
+
+    let accumulated = '';
+    const maxPasses = 6;
+
+    for (let pass = 1; pass <= maxPasses; pass++) {
+      const remainingChars = targetChars - accumulated.length;
+      if (remainingChars <= 150 && pass > 1) break;
+
+      const askChars = pass === 1 ? Math.min(targetChars, 6000) : Math.min(remainingChars + 250, 6000);
+      const prompt = lang === 'Khmer'
+        ? (pass === 1
+          ? `សរសេរពង្រីកអត្ថបទខាងក្រោមទៅជាអត្ថបទនិទានភាសាខ្មែរធម្មជាតិ ងាយអាន សរសេរលេខជាអក្សរខ្មែរ។
+ប្រវែងសរុបគោលដៅ៖ ប្រហែល ${targetChars} តួអក្សរ (${durLabel})។ សរសេរប្រហែល ${askChars} តួអក្សរដោយមិនសរសេរច្រំដែល។
+ផ្ញើមកតែអត្ថបទនិទានសុទ្ធ ហាមដាក់ចំណងជើង សញ្ញាចំណុច ឬលេខម៉ោង៖
+
+${rawText}`
+          : `សរសេរបន្តអត្ថបទនិទានភាសាខ្មែរខាងក្រោមឱ្យរលូន រហូតដល់ប្រវែងសរុបប្រហែល ${targetChars} តួអក្សរ (${durLabel})។
+សរសេរបន្ថែមប្រហែល ${askChars} តួអក្សរ ដោយមិនសរសេរជាន់ឃ្លាចុងក្រោយដែលមានស្រាប់។ ផ្ញើមកតែអត្ថបទនិទានសុទ្ធ៖
+
+ឃ្លាចុងក្រោយ៖
+${accumulated.slice(-350)}`)
+        : (pass === 1
+          ? `Rewrite or expand the following text into a natural spoken narration in ${meta.nativeName}.
+Target total length: ${targetChars} characters (about ${durLabel}). Write about ${askChars} characters smoothly without repeating points.
+Return ONLY plain spoken text in ${meta.nativeName} with no headings, bullets, emojis, or timestamps:
+
+${rawText}`
+          : `Continue the spoken narration in ${meta.nativeName} seamlessly so total length reaches about ${targetChars} characters (${durLabel}).
+Write about ${askChars} more characters without repeating the ending. Return ONLY plain spoken text in ${meta.nativeName}:
+
+Ending:
+${accumulated.slice(-350)}`);
+
+      const partText = await callTextModel(prompt);
+      if (!partText) break;
+
+      accumulated = accumulated ? `${accumulated}
+
+${partText}` : partText;
+      if (accumulated.length >= targetChars * 0.9) break;
+    }
+
+    return accumulated.trim() || rawText;
+  }
+
+  function base64ToAlignedPcm(b64) {
+    const raw = atob(b64);
+    const aligned = raw.length - (raw.length % 2);
+    const pcm = new Uint8Array(aligned);
+    for (let i = 0; i < aligned; i++) {
+      pcm[i] = raw.charCodeAt(i);
+    }
+    return pcm;
+  }
+
+  async function fetchGeminiPcm(models, voiceKey, text, chunkIdx = 0) {
+    const profile = VOICE_PROFILES[voiceKey] || VOICE_PROFILES['ស្រីវណ្ណៈ'];
+    const apiVoiceName = profile.geminiVoice;
+    const errors = [];
+
+    for (const m of models) {
+      try {
+        const { data, keyIndex } = await fetchWithKeyRotation(
+          key => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`,
+          () => {
+            const controller = new AbortController();
+            setTimeout(() => controller.abort(), 28000);
+            return {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: STRICT_TTS_SYSTEM_INSTRUCTION }]
+                },
+                contents: [{ parts: [{ text: `<speak>${text}</speak>` }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  temperature: 0.1,
+                  speechConfig: {
+                    voiceConfig: {
+                      prebuiltVoiceConfig: { voiceName: apiVoiceName }
+                    }
+                  }
+                }
+              })
+            };
+          },
+          { startOffset: chunkIdx, silentRotate: true }
+        );
+
+        const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+        if (!part) throw new Error('មិនមានទិន្នន័យសំឡេងត្រឡប់មកវិញ');
+
+        const pcm = base64ToAlignedPcm(part.inlineData.data);
+        return { pcm, model: m, voice: `${voiceKey} (${apiVoiceName})`, keyIndex };
+      } catch (err) {
+        const reason = err.name === 'AbortError' ? 'អស់ពេលរង់ចាំ (Timeout)' : err.message;
+        errors.push(`${m}: ${reason}`);
+      }
+    }
+    throw new Error(errors.join(' | '));
+  }
+
+  function getModelsToTry() {
+    if (el.modelSelect.value !== 'auto') {
+      return [el.modelSelect.value];
+    }
+    return [...new Set([...PREFERRED_GEMINI_TTS, ...detectedTtsModels])];
+  }
+
+  async function runGenerate() {
+    let rawText = el.textInput.value.trim();
+    if (!rawText) {
+      return showMsg('សូមសរសេរ ឬបិទភ្ជាប់អត្ថបទជាមុនសិន!', 'err');
+    }
+
+    if (apiKeys.length === 0) {
+      el.settingsBar.classList.remove('hidden');
+      return showMsg('សូមបញ្ចូល Gemini API Key ជាមុនសិន!', 'err');
+    }
+
+    let targetSeconds = null;
+    try {
+      targetSeconds = getTargetDurationSeconds();
+    } catch (err) {
+      return showMsg(`❌ ${err.message}`, 'err');
+    }
+
+    const lang = el.lang.value;
+    const langMeta = LANG_META[lang] || LANG_META.Khmer;
+    const voiceKey = el.voice.value;
+
+    setBusy(true);
+    clearMsg();
+    el.resultBox.classList.remove('show');
+    try {
+      if (targetSeconds !== null) {
+        const durText = formatDurationKhmer(targetSeconds);
+        showMsg(`⏳ កំពុងរៀបចំអត្ថបទជា${langMeta.nameKm} ប្រវែង ${durText}...`, 'info');
+        rawText = await adaptTextLength(rawText, targetSeconds, lang);
+        el.textInput.value = rawText;
+        updateCounters();
+      } else if (needsTranslation(rawText, lang)) {
+        showMsg(`🌐 កំពុងបកប្រែអត្ថបទទៅជា${langMeta.nameKm}...`, 'info');
+        rawText = await translateToSelectedLang(rawText, lang);
+        el.textInput.value = rawText;
+        updateCounters();
+      }
+
+      const chunks = chunkText(normalizeText(rawText), CHUNK_CHAR_LIMIT);
+      const models = getModelsToTry();
+      const parts = new Array(chunks.length);
+      let completed = 0;
+      let usedLabel = '';
+
+      const concurrency = Math.min(PARALLEL_BATCH_SIZE, chunks.length);
+      for (let i = 0; i < chunks.length; i += concurrency) {
+        const batch = chunks.slice(i, i + concurrency);
+        showMsg(`⚡ កំពុងបង្កើតសំឡេងស្អាត (${completed}/${chunks.length} ផ្នែក)...`, 'info');
+
+        const batchResults = await Promise.all(
+          batch.map((chunkStr, offset) => {
+            const idx = i + offset;
+            return fetchGeminiPcm(models, voiceKey, chunkStr, idx).then(res => {
+              completed++;
+              showMsg(`⚡ កំពុងបង្កើតសំឡេងស្អាត (${completed}/${chunks.length} ផ្នែក)...`, 'info');
+              return { idx, res };
+            });
+          })
+        );
+
+        for (const { idx, res } of batchResults) {
+          parts[idx] = cleanPcmAudio(res.pcm, 24000);
+          usedLabel = `${langMeta.nameKm} · ${res.voice} · ${res.model} · Key #${res.keyIndex + 1}`;
+        }
+      }
+
+      const joinedParts = [];
+      const pausePcm = createSilencePcm(CHUNK_PAUSE_MS, 24000);
+      parts.filter(p => p && p.length > 0).forEach((p, idx) => {
+        if (idx > 0) joinedParts.push(pausePcm);
+        joinedParts.push(p);
+      });
+
+      const merged = mergePcm(joinedParts);
+      presentAudio(merged, 24000, `សំឡេង៖ ${usedLabel}`);
+      clearMsg();
+    } catch (err) {
+      showMsg(`❌ ${err.message}`, 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function setBusy(busy) {
+    el.generateBtn.disabled = busy;
+    el.burstBtn.disabled = busy;
+    el.generateBtn.textContent = busy ? '⚡ កំពុងបង្កើតសំឡេង...' : '🔊 បង្កើតសំឡេង';
+  }
+
+  function mergePcm(arrays) {
+    const total = arrays.reduce((sum, a) => sum + a.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const a of arrays) {
+      out.set(a, pos);
+      pos += a.length;
+    }
+    return out;
+  }
+
+  function buildWavBlob(pcm, sampleRate = 24000) {
+    const numChannels = 1;
+    const bitsPerSample = 16;
+    const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+    const blockAlign = (numChannels * bitsPerSample) / 8;
+    const dataSize = pcm.length;
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+
+    function writeString(offset, str) {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    }
+
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, bitsPerSample, true);
+    writeString(36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    new Uint8Array(buffer, 44).set(pcm);
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  function presentAudio(pcm, sampleRate, label) {
+    if (currentAudioUrl) {
+      try { URL.revokeObjectURL(currentAudioUrl); } catch {}
+    }
+    const wavBlob = buildWavBlob(pcm, sampleRate);
+    currentAudioUrl = URL.createObjectURL(wavBlob);
+    const sec = Math.round(pcm.length / (sampleRate * 2));
+    const min = Math.floor(sec / 60);
+    const rem = sec % 60;
+
+    el.resultMeta.textContent = `⏱️ ${min} នាទី ${rem} វិនាទី · ${label}`;
+    el.audioPlayer.src = currentAudioUrl;
+    el.downloadLink.href = currentAudioUrl;
+    el.resultBox.classList.add('show');
+    el.audioPlayer.play().catch(() => {});
+  }
+
+  initApp();
+</script>
+</body>
+</html>
